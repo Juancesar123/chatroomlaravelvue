@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatroom Application — Documentation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a2e;
+    background: #fff;
+  }
+
+  /* ── Cover page ── */
+  .cover {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: #fff;
+    page-break-after: always;
+    padding: 60px;
+  }
+  .cover .badge {
+    background: rgba(99,102,241,0.25);
+    border: 1px solid rgba(99,102,241,0.5);
+    color: #a5b4fc;
+    font-size: 9pt;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border-radius: 20px;
+    margin-bottom: 32px;
+  }
+  .cover h1 {
+    font-size: 38pt;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+  .cover h1 span { color: #818cf8; }
+  .cover .subtitle {
+    font-size: 14pt;
+    color: #94a3b8;
+    margin-bottom: 48px;
+  }
+  .cover .meta {
+    display: flex;
+    gap: 40px;
+    font-size: 10pt;
+    color: #64748b;
+    margin-top: 48px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 32px;
+  }
+  .cover .meta span { color: #94a3b8; }
+  .cover .stack {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .cover .tag {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 4px 14px;
+    font-size: 9pt;
+    color: #cbd5e1;
+  }
+
+  /* ── Content ── */
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 60px;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 32px 40px;
+    margin-bottom: 48px;
+    page-break-after: always;
+  }
+  .toc h2 {
+    font-size: 14pt;
+    color: #1e293b;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #6366f1;
+  }
+  .toc ol { padding-left: 20px; }
+  .toc li {
+    padding: 4px 0;
+    color: #334155;
+    font-size: 10.5pt;
+  }
+  .toc li span {
+    float: right;
+    color: #94a3b8;
+    font-size: 9pt;
+  }
+  .toc .sub { padding-left: 20px; list-style-type: lower-alpha; }
+
+  /* ── Sections ── */
+  section { margin-bottom: 48px; }
+
+  h2.section-title {
+    font-size: 18pt;
+    font-weight: 700;
+    color: #1e293b;
+    border-left: 4px solid #6366f1;
+    padding-left: 14px;
+    margin-bottom: 20px;
+    margin-top: 40px;
+  }
+  h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: #334155;
+    margin: 20px 0 10px;
+  }
+  h4 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #475569;
+    margin: 14px 0 8px;
+  }
+
+  p { margin-bottom: 12px; color: #334155; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 18px 22px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 9pt;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 12px 0 20px;
+  }
+  code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 9pt;
+    background: #f1f5f9;
+    color: #6366f1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 9.5pt;
+  }
+  thead tr { background: #1e293b; color: #e2e8f0; }
+  thead th { padding: 10px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+  .required { color: #ef4444; font-size: 8pt; font-weight: 600; }
+  .optional { color: #64748b; font-size: 8pt; }
+  .badge-get    { background:#dcfce7; color:#166534; padding:2px 8px; border-radius:4px; font-size:8pt; font-weight:700; }
+  .badge-post   { background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:4px; font-size:8pt; font-weight:700; }
+  .badge-delete { background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:4px; font-size:8pt; font-weight:700; }
+  .badge-auth   { background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:4px; font-size:8pt; font-weight:600; }
+
+  /* ── Callouts ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 9.5pt;
+  }
+  .callout.info   { background:#eff6ff; border-left:4px solid #3b82f6; color:#1e40af; }
+  .callout.warn   { background:#fffbeb; border-left:4px solid #f59e0b; color:#78350f; }
+  .callout.tip    { background:#f0fdf4; border-left:4px solid #22c55e; color:#14532d; }
+
+  /* ── Arch diagram ── */
+  .arch {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
+    color: #94a3b8;
+    font-family: 'Consolas', monospace;
+    font-size: 9pt;
+    line-height: 2;
+  }
+  .arch .box {
+    display: inline-block;
+    background: rgba(99,102,241,0.2);
+    border: 1px solid rgba(99,102,241,0.5);
+    border-radius: 6px;
+    padding: 6px 18px;
+    color: #a5b4fc;
+    font-weight: 600;
+    margin: 4px;
+  }
+  .arch .box.green {
+    background: rgba(34,197,94,0.15);
+    border-color: rgba(34,197,94,0.4);
+    color: #86efac;
+  }
+  .arch .box.yellow {
+    background: rgba(245,158,11,0.15);
+    border-color: rgba(245,158,11,0.4);
+    color: #fcd34d;
+  }
+  .arch .arr { color: #475569; margin: 0 6px; }
+
+  /* ── Schema diagram ── */
+  .schema-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .schema-table {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 9pt;
+  }
+  .schema-table .header {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 9.5pt;
+  }
+  .schema-table .row {
+    padding: 5px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    color: #334155;
+  }
+  .schema-table .row .type { color: #6366f1; font-size: 8pt; }
+  .schema-table .row .pk   { color: #f59e0b; font-size: 8pt; font-weight: 700; }
+  .schema-table .row .fk   { color: #22c55e; font-size: 8pt; }
+
+  /* ── Env table ── */
+  .env-key { font-family: 'Consolas', monospace; font-size: 8.5pt; color: #0f172a; }
+
+  /* ── Print ── */
+  @media print {
+    .cover { height: 100vh; }
+    section { page-break-inside: avoid; }
+    h2.section-title { page-break-before: always; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 32px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════════ -->
+<div class="cover">
+  <div class="badge">Technical Documentation</div>
+  <h1>Chat<span>Room</span></h1>
+  <p class="subtitle">Real-time chat application with WebSocket presence channels</p>
+  <div class="stack">
+    <span class="tag">Laravel 13</span>
+    <span class="tag">Vue 3</span>
+    <span class="tag">Laravel Reverb</span>
+    <span class="tag">JWT Auth</span>
+    <span class="tag">Vite</span>
+    <span class="tag">Docker</span>
+    <span class="tag">GitHub Actions</span>
+  </div>
+  <div class="meta">
+    <div><div style="color:#64748b;font-size:9pt;text-transform:uppercase;letter-spacing:1px">Author</div><span>Juan Cesar Andrianto</span></div>
+    <div><div style="color:#64748b;font-size:9pt;text-transform:uppercase;letter-spacing:1px">Date</div><span>June 2026</span></div>
+    <div><div style="color:#64748b;font-size:9pt;text-transform:uppercase;letter-spacing:1px">Version</div><span>1.0.0</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CONTENT
+══════════════════════════════════════════ -->
+<div class="content">
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li>Project Overview &amp; Architecture <span>2</span></li>
+      <li>Installation &amp; Setup Guide <span>3</span>
+        <ol class="sub">
+          <li>Prerequisites <span>3</span></li>
+          <li>Local setup <span>3</span></li>
+        </ol>
+      </li>
+      <li>Environment Configuration <span>4</span></li>
+      <li>Database Migration Instructions <span>5</span></li>
+      <li>Broadcasting / WebSocket Setup <span>6</span></li>
+      <li>API Documentation <span>7</span></li>
+      <li>Database Schema <span>10</span></li>
+      <li>Realtime Feature Testing <span>11</span></li>
+      <li>Assumptions &amp; Future Improvements <span>12</span></li>
+    </ol>
+  </div>
+
+  <!-- ══════════════════════════════════
+       1. PROJECT OVERVIEW
+  ══════════════════════════════════ -->
+  <h2 class="section-title">1. Project Overview &amp; Architecture</h2>
+  <section>
+    <p>
+      <strong>ChatRoom</strong> is a real-time multi-room chat application that allows users to register,
+      log in, create or join rooms, and exchange messages that are delivered instantly to all participants
+      without page refresh. Presence channels track who is currently online in each room.
+    </p>
+
+    <h3>Architecture Overview</h3>
+    <div class="arch">
+      <div>
+        <span class="box">Browser (Vue 3 SPA)</span>
+        <span class="arr">HTTP / REST</span>
+        <span class="box green">Laravel 13 API</span>
+      </div>
+      <div style="color:#475569;margin:4px 0">│ WebSocket (ws://)</div>
+      <div>
+        <span class="box">Browser (Vue 3 SPA)</span>
+        <span class="arr">WS / Presence</span>
+        <span class="box yellow">Laravel Reverb</span>
+      </div>
+      <div style="margin-top:16px;font-size:8pt;color:#475569">
+        Laravel API fires broadcast events → Reverb distributes to all connected clients
+      </div>
+    </div>
+
+    <h3>Technology Stack</h3>
+    <table>
+      <thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>Vue 3 + Vue Router + Pinia</td><td>Single-page application &amp; state management</td></tr>
+        <tr><td>Frontend build</td><td>Vite 8</td><td>HMR in dev, optimised bundle in production</td></tr>
+        <tr><td>Backend</td><td>Laravel 13 (PHP 8.3)</td><td>REST API, business logic, event broadcasting</td></tr>
+        <tr><td>Authentication</td><td>JWT (php-open-source-saver/jwt-auth)</td><td>Stateless token-based auth, stored in localStorage</td></tr>
+        <tr><td>WebSocket server</td><td>Laravel Reverb</td><td>First-party WebSocket server for real-time events</td></tr>
+        <tr><td>Database</td><td>SQLite (dev) / MySQL (prod)</td><td>Persistent storage for users, rooms, messages</td></tr>
+        <tr><td>Containerisation</td><td>Docker (multi-stage)</td><td>Reproducible production environment</td></tr>
+        <tr><td>CI/CD</td><td>GitHub Actions</td><td>Automated testing and deployment</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Repository Structure</h3>
+    <pre>chatroom/
+├── app/
+│   ├── Events/MessageSent.php       # Broadcast event
+│   ├── Http/Controllers/Api/        # REST controllers
+│   ├── Models/                      # Eloquent models
+│   └── Repositories/                # Repository pattern (interfaces + implementations)
+├── resources/js/
+│   ├── api/                         # Axios API wrappers
+│   ├── pages/                       # Vue page components (Login, Register, Rooms, Chat)
+│   ├── stores/auth.ts               # Pinia auth store
+│   ├── echo.ts                      # Laravel Echo + Reverb configuration
+│   └── router/index.ts              # Vue Router
+├── routes/
+│   ├── api.php                      # REST API routes
+│   ├── channels.php                 # Broadcast channel authorisation
+│   └── web.php                      # SPA catch-all
+├── docker/                          # Nginx, Supervisor, entrypoint configs
+├── .github/workflows/               # CI and CD pipelines
+└── Dockerfile                       # Multi-stage production build</pre>
+  </section>
+
+  <!-- ══════════════════════════════════
+       2. INSTALLATION
+  ══════════════════════════════════ -->
+  <h2 class="section-title">2. Installation &amp; Setup Guide</h2>
+  <section>
+    <h3>2.1 Prerequisites</h3>
+    <table>
+      <thead><tr><th>Software</th><th>Minimum Version</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>PHP</td><td>8.3</td><td>Extensions: pdo_sqlite, mbstring, bcmath, zip, pcntl</td></tr>
+        <tr><td>Composer</td><td>2.x</td><td>PHP dependency manager</td></tr>
+        <tr><td>Node.js</td><td>22 LTS</td><td>For Vite build and npm</td></tr>
+        <tr><td>SQLite</td><td>3.x</td><td>Default database (or MySQL 8 for production)</td></tr>
+        <tr><td>Git</td><td>any</td><td></td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 Local Setup</h3>
+    <h4>Step 1 — Clone &amp; install dependencies</h4>
+    <pre>git clone https://github.com/&lt;username&gt;/chatroom.git
+cd chatroom
+
+composer install
+npm install</pre>
+
+    <h4>Step 2 — Configure environment</h4>
+    <pre>cp .env.example .env
+php artisan key:generate</pre>
+
+    <p>Open <code>.env</code> and set the Reverb credentials (see Section 3).</p>
+
+    <h4>Step 3 — Run migrations</h4>
+    <pre>php artisan migrate</pre>
+
+    <h4>Step 4 — Start all services</h4>
+    <pre># Starts Laravel server, Vite dev server, and queue listener concurrently
+composer run dev</pre>
+
+    <p>Then start the Reverb WebSocket server in a separate terminal:</p>
+    <pre>php artisan reverb:start</pre>
+
+    <p>The application is now accessible at <code>http://localhost:8000</code>.</p>
+
+    <div class="callout tip">
+      <strong>Tip:</strong> The <code>composer run dev</code> script uses <em>concurrently</em> to run
+      the API server, queue worker, and Vite in one terminal window.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       3. ENVIRONMENT CONFIGURATION
+  ══════════════════════════════════ -->
+  <h2 class="section-title">3. Environment Configuration</h2>
+  <section>
+    <p>All configuration is done via the <code>.env</code> file. Key variables are listed below.</p>
+
+    <h3>Application</h3>
+    <table>
+      <thead><tr><th>Variable</th><th>Example</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="env-key">APP_KEY</td><td>base64:abc123…</td><td>Encryption key — generated by <code>php artisan key:generate</code></td></tr>
+        <tr><td class="env-key">APP_ENV</td><td>production</td><td><code>local</code> | <code>production</code></td></tr>
+        <tr><td class="env-key">APP_DEBUG</td><td>false</td><td>Set to <code>false</code> in production</td></tr>
+        <tr><td class="env-key">APP_URL</td><td>https://chat.example.com</td><td>Full public URL of the app</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Database</h3>
+    <table>
+      <thead><tr><th>Variable</th><th>Example</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="env-key">DB_CONNECTION</td><td>sqlite</td><td><code>sqlite</code> (dev) or <code>mysql</code> (prod)</td></tr>
+        <tr><td class="env-key">DB_DATABASE</td><td>database/database.sqlite</td><td>SQLite file path, or MySQL database name</td></tr>
+        <tr><td class="env-key">DB_HOST</td><td>127.0.0.1</td><td>MySQL host (only when using MySQL)</td></tr>
+        <tr><td class="env-key">DB_PORT</td><td>3306</td><td>MySQL port</td></tr>
+        <tr><td class="env-key">DB_USERNAME</td><td>root</td><td>MySQL user</td></tr>
+        <tr><td class="env-key">DB_PASSWORD</td><td>secret</td><td>MySQL password</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Reverb (WebSocket)</h3>
+    <table>
+      <thead><tr><th>Variable</th><th>Example</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="env-key">REVERB_APP_ID</td><td>chatroom</td><td>Reverb application identifier</td></tr>
+        <tr><td class="env-key">REVERB_APP_KEY</td><td>my-app-key</td><td>Public key used by the frontend Echo client</td></tr>
+        <tr><td class="env-key">REVERB_APP_SECRET</td><td>my-app-secret</td><td>Secret key (keep private)</td></tr>
+        <tr><td class="env-key">REVERB_HOST</td><td>0.0.0.0</td><td>Bind address of the Reverb server</td></tr>
+        <tr><td class="env-key">REVERB_PORT</td><td>8080</td><td>Reverb WebSocket port</td></tr>
+        <tr><td class="env-key">REVERB_SCHEME</td><td>http</td><td><code>http</code> or <code>https</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Frontend (Vite env)</h3>
+    <table>
+      <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="env-key">VITE_REVERB_APP_KEY</td><td>Must match <code>REVERB_APP_KEY</code> — injected into the Vue bundle at build time</td></tr>
+        <tr><td class="env-key">VITE_REVERB_HOST</td><td>Hostname the browser uses to connect to Reverb (e.g. <code>chat.example.com</code>)</td></tr>
+        <tr><td class="env-key">VITE_REVERB_PORT</td><td>Port the browser connects to (e.g. <code>8080</code>)</td></tr>
+        <tr><td class="env-key">VITE_REVERB_SCHEME</td><td><code>http</code> or <code>https</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>Important:</strong> Never commit the <code>.env</code> file to version control.
+      Use <code>.env.example</code> as the template and supply secrets via GitHub Actions Secrets or a secrets manager.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       4. DATABASE MIGRATIONS
+  ══════════════════════════════════ -->
+  <h2 class="section-title">4. Database Migration Instructions</h2>
+  <section>
+    <h3>Running Migrations</h3>
+    <pre># First time
+php artisan migrate
+
+# With fresh data (drops all tables first — dev only)
+php artisan migrate:fresh
+
+# Production (never drops tables)
+php artisan migrate --force</pre>
+
+    <h3>Migration Files</h3>
+    <table>
+      <thead><tr><th>File</th><th>Table(s) Created</th></tr></thead>
+      <tbody>
+        <tr><td><code>0001_01_01_000000_create_users_table.php</code></td><td>users, password_reset_tokens, sessions</td></tr>
+        <tr><td><code>0001_01_01_000001_create_cache_table.php</code></td><td>cache, cache_locks</td></tr>
+        <tr><td><code>0001_01_01_000002_create_jobs_table.php</code></td><td>jobs, job_batches, failed_jobs</td></tr>
+        <tr><td><code>2026_06_17_000001_create_rooms_table.php</code></td><td>rooms</td></tr>
+        <tr><td><code>2026_06_17_000002_create_messages_table.php</code></td><td>messages</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Rollback</h3>
+    <pre># Rollback last batch of migrations
+php artisan migrate:rollback
+
+# Rollback all migrations
+php artisan migrate:reset</pre>
+
+    <div class="callout info">
+      In the test environment (<code>phpunit.xml</code>), the database is set to
+      <code>DB_DATABASE=:memory:</code> (SQLite in-memory). Each test run starts with a clean state,
+      so there is no need to reset between test suites.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       5. BROADCASTING / WEBSOCKET
+  ══════════════════════════════════ -->
+  <h2 class="section-title">5. Broadcasting / WebSocket Setup</h2>
+  <section>
+    <h3>Overview</h3>
+    <p>
+      The application uses <strong>Laravel Reverb</strong> as the WebSocket server and
+      <strong>Laravel Echo</strong> (with <em>pusher-js</em> as the driver) on the frontend.
+      Messages are broadcast over <strong>Presence Channels</strong>, which also track who is
+      currently online in a room.
+    </p>
+
+    <h3>How it works</h3>
+    <table>
+      <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>User sends a message via <code>POST /api/messages</code></td></tr>
+        <tr><td>2</td><td><code>MessageController::store()</code> saves the message to the database</td></tr>
+        <tr><td>3</td><td><code>broadcast(new MessageSent($message))</code> fires the event</td></tr>
+        <tr><td>4</td><td>Reverb distributes the event to all clients subscribed to <code>presence-chat.{roomId}</code></td></tr>
+        <tr><td>5</td><td>Vue frontend's Echo listener appends the new message to the chat list</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Channel Authorisation</h3>
+    <p>
+      Presence channels require authentication. The frontend sends the JWT token in the
+      <code>Authorization</code> header to <code>/broadcasting/auth</code>, which is protected
+      by the <code>auth:api</code> middleware.
+    </p>
+    <pre>// routes/channels.php
+Broadcast::channel('chat.{roomId}', function ($user) {
+    return ['id' => $user->id, 'name' => $user->name];
+});</pre>
+
+    <h3>Frontend Echo Configuration</h3>
+    <pre>// resources/js/echo.ts
+const echo = new Echo({
+    broadcaster: 'reverb',
+    key: import.meta.env.VITE_REVERB_APP_KEY,
+    wsHost: import.meta.env.VITE_REVERB_HOST,
+    wsPort: Number(import.meta.env.VITE_REVERB_PORT ?? 8080),
+    forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'http') === 'https',
+    enabledTransports: ['ws', 'wss'],
+    authorizer: (channel) => ({
+        authorize: (socketId, callback) => {
+            axios.post('/broadcasting/auth',
+                { socket_id: socketId, channel_name: channel.name },
+                { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+            ).then(r => callback(null, r.data)).catch(e => callback(e, null));
+        },
+    }),
+});</pre>
+
+    <h3>Online Presence</h3>
+    <pre>// resources/js/pages/Chat.vue
+echo.join(`chat.${roomId}`)
+    .here((users) => { onlineUsers.value = users; })
+    .joining((user) => { onlineUsers.value.push(user); })
+    .leaving((user) => {
+        onlineUsers.value = onlineUsers.value.filter(u => u.id !== user.id);
+    })
+    .listen('.message.sent', (data) => { /* append message */ });</pre>
+
+    <h3>Starting Reverb in Development</h3>
+    <pre>php artisan reverb:start --debug</pre>
+
+    <h3>Starting Reverb in Production (Docker)</h3>
+    <p>In production, Reverb is managed by <strong>Supervisor</strong> inside the Docker container:</p>
+    <pre>[program:reverb]
+command=php /var/www/html/artisan reverb:start --host=0.0.0.0 --port=8080 --no-interaction
+autostart=true
+autorestart=true</pre>
+  </section>
+
+  <!-- ══════════════════════════════════
+       6. API DOCUMENTATION
+  ══════════════════════════════════ -->
+  <h2 class="section-title">6. API Documentation</h2>
+  <section>
+    <p>Base URL: <code>http://localhost:8000/api</code></p>
+    <p>All protected endpoints require the header:</p>
+    <pre>Authorization: Bearer &lt;jwt_token&gt;</pre>
+
+    <hr class="divider">
+
+    <h3>Authentication</h3>
+
+    <h4><span class="badge-post">POST</span> &nbsp;/auth/register</h4>
+    <p>Register a new user account. Returns a JWT token and user object.</p>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Validation</th></tr></thead>
+      <tbody>
+        <tr><td>name</td><td>string</td><td><span class="required">required</span> max:255</td></tr>
+        <tr><td>email</td><td>string</td><td><span class="required">required</span> valid email, unique</td></tr>
+        <tr><td>password</td><td>string</td><td><span class="required">required</span> min:6</td></tr>
+        <tr><td>password_confirmation</td><td>string</td><td><span class="required">required</span> must match password</td></tr>
+      </tbody>
+    </table>
+    <pre>// Request
+{
+  "name": "Juan",
+  "email": "juan@example.com",
+  "password": "secret123",
+  "password_confirmation": "secret123"
+}
+
+// Response 201 Created
+{
+  "user": {
+    "id": 1,
+    "name": "Juan",
+    "email": "juan@example.com",
+    "created_at": "2026-06-17T10:00:00.000000Z",
+    "updated_at": "2026-06-17T10:00:00.000000Z"
+  },
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+}</pre>
+
+    <h4><span class="badge-post">POST</span> &nbsp;/auth/login</h4>
+    <p>Authenticate with email and password. Returns a JWT token.</p>
+    <pre>// Request
+{ "email": "juan@example.com", "password": "secret123" }
+
+// Response 200 OK
+{ "user": { ... }, "token": "eyJ0eXAi..." }
+
+// Response 422 Unprocessable Entity (wrong credentials)
+{ "message": "The given data was invalid.", "errors": { "email": [...] } }</pre>
+
+    <h4><span class="badge-post">POST</span> &nbsp;/auth/logout &nbsp;<span class="badge-auth">Auth required</span></h4>
+    <p>Invalidate the current JWT token.</p>
+    <pre>// Response 200 OK
+{ "message": "Logged out successfully" }</pre>
+
+    <h4><span class="badge-get">GET</span> &nbsp;/auth/me &nbsp;<span class="badge-auth">Auth required</span></h4>
+    <p>Returns the authenticated user's profile.</p>
+    <pre>// Response 200 OK
+{
+  "id": 1,
+  "name": "Juan",
+  "email": "juan@example.com",
+  "created_at": "2026-06-17T10:00:00.000000Z",
+  "updated_at": "2026-06-17T10:00:00.000000Z"
+}</pre>
+
+    <hr class="divider">
+
+    <h3>Rooms</h3>
+
+    <h4><span class="badge-get">GET</span> &nbsp;/rooms &nbsp;<span class="badge-auth">Auth required</span></h4>
+    <p>List all available chat rooms.</p>
+    <pre>// Response 200 OK
+[
+  {
+    "id": 1,
+    "name": "General",
+    "description": "Main chat room",
+    "created_by": 1,
+    "creator": { "id": 1, "name": "Juan", ... },
+    "created_at": "2026-06-17T10:00:00.000000Z",
+    "updated_at": "2026-06-17T10:00:00.000000Z"
+  }
+]</pre>
+
+    <h4><span class="badge-post">POST</span> &nbsp;/rooms &nbsp;<span class="badge-auth">Auth required</span></h4>
+    <p>Create a new room. The authenticated user becomes the creator.</p>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Validation</th></tr></thead>
+      <tbody>
+        <tr><td>name</td><td>string</td><td><span class="required">required</span> max:100</td></tr>
+        <tr><td>description</td><td>string</td><td><span class="optional">optional</span> max:255</td></tr>
+      </tbody>
+    </table>
+    <pre>// Request
+{ "name": "Tech Talk", "description": "Discussing tech stuff" }
+
+// Response 201 Created
+{
+  "id": 2,
+  "name": "Tech Talk",
+  "description": "Discussing tech stuff",
+  "created_by": 1,
+  "creator": { "id": 1, "name": "Juan", ... },
+  "created_at": "2026-06-17T11:00:00.000000Z",
+  "updated_at": "2026-06-17T11:00:00.000000Z"
+}</pre>
+
+    <hr class="divider">
+
+    <h3>Messages</h3>
+
+    <h4><span class="badge-get">GET</span> &nbsp;/rooms/{id}/messages &nbsp;<span class="badge-auth">Auth required</span></h4>
+    <p>Retrieve all messages for a given room, ordered by creation time.</p>
+    <pre>// Response 200 OK
+[
+  {
+    "id": 1,
+    "room_id": 1,
+    "user_id": 1,
+    "content": "Hello everyone!",
+    "user": { "id": 1, "name": "Juan", ... },
+    "created_at": "2026-06-17T10:05:00.000000Z",
+    "updated_at": "2026-06-17T10:05:00.000000Z"
+  }
+]</pre>
+
+    <h4><span class="badge-post">POST</span> &nbsp;/messages &nbsp;<span class="badge-auth">Auth required</span></h4>
+    <p>Send a message to a room. Triggers a broadcast event to all room subscribers.</p>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Validation</th></tr></thead>
+      <tbody>
+        <tr><td>room_id</td><td>integer</td><td><span class="required">required</span> must exist in rooms table</td></tr>
+        <tr><td>content</td><td>string</td><td><span class="required">required</span> max:2000</td></tr>
+      </tbody>
+    </table>
+    <pre>// Request
+{ "room_id": 1, "content": "Hey there!" }
+
+// Response 201 Created
+{
+  "id": 5,
+  "room_id": 1,
+  "user_id": 1,
+  "content": "Hey there!",
+  "user": { "id": 1, "name": "Juan", ... },
+  "created_at": "2026-06-17T11:42:00.000000Z",
+  "updated_at": "2026-06-17T11:42:00.000000Z"
+}</pre>
+
+    <h3>Broadcast Event Payload</h3>
+    <p>When a message is sent, the following payload is broadcast on channel <code>presence-chat.{roomId}</code> as event <code>.message.sent</code>:</p>
+    <pre>{
+  "id": 5,
+  "room_id": 1,
+  "content": "Hey there!",
+  "created_at": "2026-06-17T11:42:00.000000Z",
+  "user": {
+    "id": 1,
+    "name": "Juan"
+  }
+}</pre>
+
+    <h3>Error Responses</h3>
+    <table>
+      <thead><tr><th>HTTP Code</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>401 Unauthorized</td><td>Missing or invalid JWT token</td></tr>
+        <tr><td>404 Not Found</td><td>Resource does not exist</td></tr>
+        <tr><td>422 Unprocessable Entity</td><td>Validation failed — response includes <code>errors</code> object</td></tr>
+        <tr><td>500 Internal Server Error</td><td>Unexpected server error</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════
+       7. DATABASE SCHEMA
+  ══════════════════════════════════ -->
+  <h2 class="section-title">7. Database Schema</h2>
+  <section>
+    <div class="schema-grid">
+      <div class="schema-table">
+        <div class="header">users</div>
+        <div class="row"><span>id</span><span class="pk">PK BIGINT</span></div>
+        <div class="row"><span>name</span><span class="type">VARCHAR(255)</span></div>
+        <div class="row"><span>email</span><span class="type">VARCHAR UNIQUE</span></div>
+        <div class="row"><span>email_verified_at</span><span class="type">TIMESTAMP?</span></div>
+        <div class="row"><span>password</span><span class="type">VARCHAR(255)</span></div>
+        <div class="row"><span>remember_token</span><span class="type">VARCHAR(100)?</span></div>
+        <div class="row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+        <div class="row"><span>updated_at</span><span class="type">TIMESTAMP</span></div>
+      </div>
+      <div class="schema-table">
+        <div class="header">rooms</div>
+        <div class="row"><span>id</span><span class="pk">PK BIGINT</span></div>
+        <div class="row"><span>name</span><span class="type">VARCHAR(255)</span></div>
+        <div class="row"><span>description</span><span class="type">VARCHAR(255)?</span></div>
+        <div class="row"><span>created_by</span><span class="fk">FK → users.id</span></div>
+        <div class="row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+        <div class="row"><span>updated_at</span><span class="type">TIMESTAMP</span></div>
+      </div>
+      <div class="schema-table">
+        <div class="header">messages</div>
+        <div class="row"><span>id</span><span class="pk">PK BIGINT</span></div>
+        <div class="row"><span>room_id</span><span class="fk">FK → rooms.id</span></div>
+        <div class="row"><span>user_id</span><span class="fk">FK → users.id</span></div>
+        <div class="row"><span>content</span><span class="type">TEXT</span></div>
+        <div class="row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+        <div class="row"><span>updated_at</span><span class="type">TIMESTAMP</span></div>
+      </div>
+    </div>
+
+    <h3>Relationships</h3>
+    <table>
+      <thead><tr><th>Relationship</th><th>Type</th><th>Cascade</th></tr></thead>
+      <tbody>
+        <tr><td>Room → User (creator)</td><td>Many-to-One</td><td>Delete room when user is deleted</td></tr>
+        <tr><td>Message → Room</td><td>Many-to-One</td><td>Delete messages when room is deleted</td></tr>
+        <tr><td>Message → User</td><td>Many-to-One</td><td>Delete messages when user is deleted</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Additional System Tables</h3>
+    <p>Laravel auto-generates these supporting tables:</p>
+    <table>
+      <thead><tr><th>Table</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>cache / cache_locks</td><td>Application-level caching</td></tr>
+        <tr><td>jobs / failed_jobs / job_batches</td><td>Queue job storage</td></tr>
+        <tr><td>sessions</td><td>Session storage (database driver)</td></tr>
+        <tr><td>password_reset_tokens</td><td>Password reset flow</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════
+       8. REALTIME TESTING
+  ══════════════════════════════════ -->
+  <h2 class="section-title">8. Realtime Feature Testing</h2>
+  <section>
+    <h3>Manual Testing Procedure</h3>
+    <p>
+      To verify real-time functionality, open the application in <strong>two separate browser windows</strong>
+      (or use two different browsers) and log in with two different accounts.
+    </p>
+
+    <table>
+      <thead><tr><th>#</th><th>Action</th><th>Expected result</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>User A and User B both open the same room</td>
+          <td>Header shows "2 online" with both avatars visible</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>User A types and sends a message</td>
+          <td>
+            Message appears immediately on User A's screen (right side, "You" label).<br>
+            Message appears instantly on User B's screen (left side, User A's name) without refresh.
+          </td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>User B closes the browser tab or navigates away</td>
+          <td>Header counter drops to "1 online"; User B's avatar disappears</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>User A sends a message while User B is offline, then User B re-opens the room</td>
+          <td>User B sees all messages (loaded from DB on mount), plus User A's avatar in header</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Send message while Reverb is stopped</td>
+          <td>Message is still saved (API succeeds), but other users do not receive it in real time until Reverb is restarted</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Automated Tests</h3>
+    <pre># Run all tests (SQLite in-memory, no Reverb needed)
+php artisan test
+
+# Run with verbose output
+php artisan test --verbose</pre>
+
+    <div class="callout info">
+      Broadcast events use <code>BROADCAST_CONNECTION=null</code> in the test environment
+      (<code>phpunit.xml</code>), so WebSocket tests do not require a running Reverb instance.
+    </div>
+
+    <h3>CI Pipeline Tests</h3>
+    <p>The GitHub Actions CI workflow (<code>.github/workflows/ci.yml</code>) automatically runs on every push:</p>
+    <table>
+      <thead><tr><th>Job</th><th>Checks</th></tr></thead>
+      <tbody>
+        <tr><td>backend</td><td>Pint code style → PHPStan level 7 → PHPUnit feature &amp; unit tests</td></tr>
+        <tr><td>frontend</td><td>ESLint → Prettier format → vue-tsc type check → Vite production build</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════
+       9. ASSUMPTIONS & FUTURE
+  ══════════════════════════════════ -->
+  <h2 class="section-title">9. Assumptions &amp; Future Improvements</h2>
+  <section>
+    <h3>Assumptions Made During Development</h3>
+    <table>
+      <thead><tr><th>Area</th><th>Assumption</th></tr></thead>
+      <tbody>
+        <tr><td>Authentication</td><td>JWT tokens are stored in <code>localStorage</code>. This is acceptable for a closed/internal tool but not recommended for public apps where XSS risk is higher (use HttpOnly cookies instead).</td></tr>
+        <tr><td>Authorisation</td><td>Any authenticated user can create rooms and send messages to any room. There is no room membership concept — all rooms are public to logged-in users.</td></tr>
+        <tr><td>Message history</td><td>All messages for a room are loaded at once on mount. For rooms with large message histories this is sufficient for a prototype but would need pagination.</td></tr>
+        <tr><td>Database</td><td>SQLite is used in development for simplicity. Production deployments should use MySQL or PostgreSQL.</td></tr>
+        <tr><td>File uploads</td><td>Only text messages are supported. No media attachments.</td></tr>
+        <tr><td>Password policy</td><td>Minimum 6 characters in development. In production, Laravel's strong password rule is applied automatically (12 chars, mixed case, numbers, symbols).</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Future Improvements</h3>
+    <table>
+      <thead><tr><th>Feature</th><th>Description</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>Message pagination</td><td>Load messages in pages (infinite scroll upward) to support rooms with thousands of messages</td><td>High</td></tr>
+        <tr><td>Typing indicators</td><td>Show "User X is typing…" using a whisper event on the presence channel</td><td>High</td></tr>
+        <tr><td>Read receipts</td><td>Track which messages each user has seen</td><td>Medium</td></tr>
+        <tr><td>Private rooms</td><td>Password-protected or invite-only rooms</td><td>Medium</td></tr>
+        <tr><td>Message reactions</td><td>Emoji reactions on individual messages</td><td>Medium</td></tr>
+        <tr><td>File / image attachments</td><td>Upload and share images using Laravel's filesystem (S3-compatible)</td><td>Medium</td></tr>
+        <tr><td>Push notifications</td><td>Browser push notifications for new messages when the tab is not focused</td><td>Low</td></tr>
+        <tr><td>Message search</td><td>Full-text search across room message history</td><td>Low</td></tr>
+        <tr><td>Admin panel</td><td>Room management, user moderation, message deletion</td><td>Low</td></tr>
+        <tr><td>HttpOnly cookie auth</td><td>Migrate from localStorage JWT to HttpOnly cookies for improved XSS resistance</td><td>Security</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- footer -->
+  <hr class="divider">
+  <p style="text-align:center;color:#94a3b8;font-size:9pt;padding-bottom:32px">
+    ChatRoom Application — Technical Documentation v1.0 — June 2026
+  </p>
+
+</div>
+
+</body>
+</html>
